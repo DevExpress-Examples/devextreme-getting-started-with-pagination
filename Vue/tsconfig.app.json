@@ -10,7 +10,6 @@
         "scripthost"
     ],
     "composite": true,
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }

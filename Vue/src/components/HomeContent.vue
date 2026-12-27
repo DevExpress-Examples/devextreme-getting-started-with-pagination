@@ -36,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import 'devextreme/dist/css/dx.light.css';
+import 'devextreme/dist/css/dx.fluent-next.blue.light.css';
 import { ref, onMounted } from 'vue';
 import { fetchColorData, getRandomPastelColor } from '../assets/colorService';
 import { DxPagination } from 'devextreme-vue';
