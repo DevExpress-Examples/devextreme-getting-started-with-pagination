@@ -10,15 +10,15 @@
     [showInfo]="true"
     [showNavigationButtons]="true"
     [itemCount]="total"
-    [pageIndex]="pageIndex"
-    [pageSize]="pageSize"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
     (pageIndexChange)="onPageIndexChange($event)"
     (pageSizeChange)="onPageSizeChange($event)"
   >
   </dx-pagination>
   <div id="cards">
-    @for (color of visibleCards; track color) {
-    <img [src]="color.image" [alt]="color.name" />
+    @for (color of visibleCards(); track color) {
+      <img [src]="color.image" [alt]="color.name" />
     }
   </div>
 </div>

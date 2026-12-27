@@ -1,6 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { DxLoadPanelModule } from 'devextreme-angular/ui/load-panel';
-import { DxPaginationModule } from 'devextreme-angular/ui/pagination';
+import { Component, signal } from '@angular/core';
+import { DxLoadPanelModule, DxPaginationModule } from 'devextreme-angular';
 import { firstValueFrom } from 'rxjs';
 import { ColorService, Color } from './app.service';
 
@@ -9,11 +8,10 @@ import { ColorService, Color } from './app.service';
   imports: [DxLoadPanelModule, DxPaginationModule],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [ColorService],
 })
 export class AppComponent {
-  loadPanelVisible = false;
+  loadPanelVisible = signal(false);
 
   total = 100;
 
@@ -21,11 +19,11 @@ export class AppComponent {
 
   hexCodes: string[] = [];
 
-  visibleCards: Color[] = [];
+  visibleCards = signal<Color[]>([]);
 
-  pageIndex = 3;
+  pageIndex = signal(3);
 
-  pageSize = 5;
+  pageSize = signal(5);
 
   constructor(private readonly colorService: ColorService) {}
 
@@ -41,8 +39,8 @@ export class AppComponent {
   }
 
   async fetchColorsForPage(): Promise<void> {
-    const startIndex = (this.pageIndex - 1) * this.pageSize;
-    const endIndex = this.pageIndex * this.pageSize;
+    const startIndex = (this.pageIndex() - 1) * this.pageSize();
+    const endIndex = this.pageIndex() * this.pageSize();
     const hexSubset = this.hexCodes.slice(startIndex, endIndex);
 
     const promises: Promise<Color>[] = hexSubset.map((hex) => {
@@ -57,24 +55,24 @@ export class AppComponent {
       }
     });
 
-    this.loadPanelVisible = true;
+    this.loadPanelVisible.set(true);
     try {
       const fetchedColors = await Promise.all(promises);
-      this.visibleCards = fetchedColors;
+      this.visibleCards.set(fetchedColors);
     } catch (error) {
       console.error('Error fetching colors:', error);
     } finally {
-      this.loadPanelVisible = false;
+      this.loadPanelVisible.set(false);
     }
   }
 
   onPageIndexChange(val: number): void {
-    this.pageIndex = val;
+    this.pageIndex.set(val);
     void this.fetchColorsForPage();
   }
 
   onPageSizeChange(val: number): void {
-    this.pageSize = val;
+    this.pageSize.set(val);
     void this.fetchColorsForPage();
   }
 }
